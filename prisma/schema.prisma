@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id                String    @id @default(uuid())
+  email             String    @unique
+  passwordHash      String
+  name              String
+  hourlyRateDefault Decimal?  @default(0)
+  createdAt         DateTime  @default(now())
+  clients           Client[]
+  expenses          Expense[]
+}
+
+model Client {
+  id        String     @id @default(uuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id])
+  name      String
+  email     String?
+  company   String?
+  status    String     @default("active")
+  projects  Project[]
+  invoices  Invoice[]
+  contracts Contract[]
+  createdAt DateTime   @default(now())
+}
+
+model Project {
+  id          String       @id @default(uuid())
+  clientId    String
+  client      Client       @relation(fields: [clientId], references: [id])
+  name        String
+  status      String       @default("active")
+  hourlyRate  Decimal
+  deadline    DateTime?
+  timeEntries TimeEntry[]
+  invoices    Invoice[]
+  expenses    Expense[]
+  createdAt   DateTime     @default(now())
+}
+
+model TimeEntry {
+  id          String       @id @default(uuid())
+  projectId   String
+  project     Project      @relation(fields: [projectId], references: [id])
+  taskLabel   String
+  startTime   DateTime
+  endTime     DateTime?
+  durationMin Int?
+  billed      Boolean      @default(false)
+  invoiceItem InvoiceItem?
+}
+
+model Invoice {
+  id            String        @id @default(uuid())
+  clientId      String
+  client        Client        @relation(fields: [clientId], references: [id])
+  projectId     String?
+  project       Project?      @relation(fields: [projectId], references: [id])
+  invoiceNumber String        @unique
+  status        String        @default("draft")
+  issueDate     DateTime      @default(now())
+  dueDate       DateTime
+  total         Decimal
+  items         InvoiceItem[]
+}
+
+model InvoiceItem {
+  id          String     @id @default(uuid())
+  invoiceId   String
+  invoice     Invoice    @relation(fields: [invoiceId], references: [id])
+  timeEntryId String?    @unique
+  timeEntry   TimeEntry? @relation(fields: [timeEntryId], references: [id])
+  description String
+  quantity    Decimal
+  rate        Decimal
+  amount      Decimal
+  aiGenerated Boolean    @default(false)
+}
+
+model Expense {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id])
+  label     String
+  amount    Decimal
+  date      DateTime @default(now())
+  category  String?
+}
+
+model Contract {
+  id         String    @id @default(uuid())
+  clientId   String
+  client     Client    @relation(fields: [clientId], references: [id])
+  fileUrl    String
+  status     String    @default("pending")
+  signedDate DateTime?
+}
