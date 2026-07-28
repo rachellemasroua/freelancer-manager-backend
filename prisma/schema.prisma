@@ -22,7 +22,7 @@ model User {
 model Client {
   id        String     @id @default(uuid())
   userId    String
-  user      User       @relation(fields: [userId], references: [id])
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   name      String
   email     String?
   company   String?
@@ -36,7 +36,7 @@ model Client {
 model Project {
   id          String       @id @default(uuid())
   clientId    String
-  client      Client       @relation(fields: [clientId], references: [id])
+  client      Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
   name        String
   status      String       @default("active")
   hourlyRate  Decimal
@@ -50,7 +50,7 @@ model Project {
 model TimeEntry {
   id          String       @id @default(uuid())
   projectId   String
-  project     Project      @relation(fields: [projectId], references: [id])
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
   taskLabel   String
   startTime   DateTime
   endTime     DateTime?
@@ -62,9 +62,9 @@ model TimeEntry {
 model Invoice {
   id            String        @id @default(uuid())
   clientId      String
-  client        Client        @relation(fields: [clientId], references: [id])
+  client        Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
   projectId     String?
-  project       Project?      @relation(fields: [projectId], references: [id])
+  project       Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
   invoiceNumber String        @unique
   status        String        @default("draft")
   issueDate     DateTime      @default(now())
@@ -76,9 +76,9 @@ model Invoice {
 model InvoiceItem {
   id          String     @id @default(uuid())
   invoiceId   String
-  invoice     Invoice    @relation(fields: [invoiceId], references: [id])
+  invoice     Invoice    @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
   timeEntryId String?    @unique
-  timeEntry   TimeEntry? @relation(fields: [timeEntryId], references: [id])
+  timeEntry   TimeEntry? @relation(fields: [timeEntryId], references: [id], onDelete: SetNull)
   description String
   quantity    Decimal
   rate        Decimal
@@ -89,9 +89,9 @@ model InvoiceItem {
 model Expense {
   id        String   @id @default(uuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   projectId String?
-  project   Project? @relation(fields: [projectId], references: [id])
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
   label     String
   amount    Decimal
   date      DateTime @default(now())
@@ -101,7 +101,7 @@ model Expense {
 model Contract {
   id         String    @id @default(uuid())
   clientId   String
-  client     Client    @relation(fields: [clientId], references: [id])
+  client     Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
   fileUrl    String
   status     String    @default("pending")
   signedDate DateTime?
